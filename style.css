@@ -218,28 +218,59 @@ p { margin: 0 0 1rem; }
 }
 .pubs tr:last-child td { border-bottom: 0; }
 
-/* the links cell: "link  pdf" on the first line; extras such as "supp" (under pdf) and
-   "ask questions" (centred under both) on the following lines. Each line is exactly as
-   tall as a line of the reference text (--text-line), so the links sit on its lines. */
+/* Link buttons: "link | pdf | ask AI" in three equal columns; a missing button leaves its
+   column empty. Each .lk-row is one line of the reference text tall and the button is
+   centred in it, so the first row sits on the reference's first line. The Ask page
+   header (#ask-links) uses the same buttons. */
+.pubs, .ask {
+  --btn-w:   4rem;       /* width of one button column */
+  --btn-h:   1.5625rem;  /* button height (fits inside one text line) */
+  --btn-gap: 0.375rem;   /* space between buttons */
+}
 .pubs td.lk {
-  width: 8.2rem;
-  padding-right: 0.8rem;
-  padding-top: calc(0.85rem + 0.12rem);   /* align label baseline with the reference text */
-  font-size: 0.86rem;
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  line-height: var(--text-line);
-  white-space: nowrap;
+  width: calc(3 * var(--btn-w) + 2 * var(--btn-gap) + 1.25rem);
+  padding-right: 1.25rem;
 }
 .pubs .lk-row {
   display: grid;
-  /* link | pdf, each centred in its column; "link" is one letter longer than "pdf", so its column is
-     half a letter wider, which centres the pair as a whole */
-  grid-template-columns: calc(50% + 0.5ch) calc(50% - 0.5ch);
-  justify-items: center;
+  grid-template-columns: repeat(3, var(--btn-w));
+  column-gap: var(--btn-gap);
+  min-height: var(--text-line);
+  align-items: center;
 }
-.pubs .lk-row .wide { grid-column: 1 / -1; }   /* ask questions: centred under both */
-.pubs .lk-row .under-pdf { grid-column: 2; }   /* supp: under pdf */
-.pubs td.lk a { text-decoration: none; font-weight: 700; }
+.pubs .lk-row + .lk-row { margin-top: 0.25rem; }   /* supp: keep a gap under pdf */
+.pubs .lk-row .ask-paper { grid-column: 3; }
+.pubs .lk-row .under-pdf { grid-column: 2; }
+.ask .ask-heading, .ask #ask-links { align-items: center; }
+.ask #ask-links { gap: var(--btn-gap); }
+.ask #ask-links a { width: var(--btn-w); }
+.pubs .lk-row a, .ask #ask-links a {
+  display: block;
+  font: 700 0.85rem/calc(var(--btn-h) - 2px) var(--font);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  text-align: center;
+  text-decoration: none;
+  padding: 0 0.4rem;
+  color: var(--accent-dark);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid var(--rule);   /* fallback where color-mix() is unsupported */
+  border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: 6px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.pubs .lk-row a:hover, .ask #ask-links a:hover {
+  color: var(--heading);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+.pubs .lk-row a:active, .ask #ask-links a:active {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+}
+.pubs .lk-row a:focus-visible, .ask #ask-links a:focus-visible {
+  outline: 2px solid var(--accent-dark);
+  outline-offset: 2px;
+}
 
 .pubs td.ref { width: auto; }
 .pubs em { color: var(--title); font-style: italic; }
@@ -336,6 +367,17 @@ p { margin: 0 0 1rem; }
   .cv tr { padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
   .cv tr:last-child { border-bottom: 0; }
   .cv td:first-child { white-space: normal; font-size: 0.88rem; }
+}
+
+/* Leave the full reading width for the citation on narrow screens. */
+@media (max-width: 36rem) {
+  .pubs, .pubs tbody, .pubs tr, .pubs td { display: block; }
+  .pubs, .ask { --btn-w: 5.5rem; --btn-h: 2.25rem; }   /* larger tap targets */
+  .pubs td.lk { width: 100%; padding: 0.85rem 0 0.6rem; border: 0; }
+  .pubs .lk-row { grid-template-columns: repeat(3, minmax(0, var(--btn-w))); min-height: 0; }
+  .pubs .lk-row + .lk-row { margin-top: var(--btn-gap); }
+  .pubs .lk-row a, .ask #ask-links a { font-size: 0.9rem; }
+  .pubs td.ref { padding-top: 0; overflow-wrap: anywhere; }
 }
 
 /* ---------- print ---------- */
